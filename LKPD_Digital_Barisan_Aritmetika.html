@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LKPD Digital – Barisan Aritmetika</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue: #1a6fbf;
+    --blue-light: #e8f3fd;
+    --blue-mid: #3b8fd4;
+    --green: #1d9e75;
+    --green-light: #e1f5ee;
+    --amber: #d97706;
+    --amber-light: #fef3c7;
+    --red: #dc2626;
+    --red-light: #fee2e2;
+    --purple: #7c3aed;
+    --purple-light: #ede9fe;
+    --orange: #ea580c;
+    --orange-light: #fff7ed;
+    --bg: #f0f6ff;
+    --card: #ffffff;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --radius: 16px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    background: linear-gradient(135deg, #1a6fbf 0%, #0e4d8a 100%);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .header-icon {
+    width: 64px; height: 64px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px;
+    flex-shrink: 0;
+  }
+  .header h1 { font-size: 22px; font-weight: 900; margin-bottom: 4px; }
+  .header p { font-size: 14px; opacity: 0.85; }
+  .badge {
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-block;
+    margin-top: 8px;
+  }
+
+  /* ===== TABS ===== */
+  .tabs {
+    display: flex; gap: 8px;
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 8px;
+    margin-bottom: 24px;
+    border: 1px solid var(--border);
+  }
+  .tab {
+    flex: 1; padding: 10px 16px;
+    border-radius: 10px;
+    border: none; background: transparent;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700; font-size: 13px;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .tab.active { background: var(--blue); color: white; }
+  .tab:hover:not(.active) { background: var(--blue-light); color: var(--blue); }
+  .tab-icon { font-size: 18px; }
+
+  /* ===== SECTION PANELS ===== */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ===== VIDEO SECTION ===== */
+  .video-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 640px) { .video-grid { grid-template-columns: 1fr; } }
+
+  .video-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .video-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+
+  .video-thumb {
+    position: relative;
+    width: 100%; padding-top: 56.25%;
+    background: #1a1a2e;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .video-thumb iframe {
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+    border: none;
+  }
+  .video-thumb .play-overlay {
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: linear-gradient(135deg, #1a3a6b 0%, #0e2a52 100%);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: opacity 0.3s;
+  }
+  .play-overlay .play-btn {
+    width: 56px; height: 56px;
+    background: rgba(255,255,255,0.9);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .play-btn svg { width: 22px; height: 22px; fill: #1a6fbf; margin-left: 3px; }
+  .play-overlay .vid-title { color: white; font-size: 13px; font-weight: 700; text-align: center; padding: 0 16px; }
+  .play-overlay .vid-sub { color: rgba(255,255,255,0.7); font-size: 11px; text-align: center; }
+  .play-overlay.hidden { display: none; }
+
+  .video-info { padding: 14px 16px; }
+  .video-label {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--blue-light); color: var(--blue);
+    border-radius: 6px; padding: 3px 10px;
+    font-size: 11px; font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .video-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .video-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+  /* ===== SPIN WHEEL SECTION ===== */
+  .spin-layout {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 800px) {
+    .spin-layout { grid-template-columns: 1fr; }
+  }
+
+  .wheel-container {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 28px 24px;
+    display: flex; flex-direction: column;
+    align-items: center; gap: 20px;
+  }
+  .wheel-title {
+    font-size: 16px; font-weight: 800;
+    color: var(--blue);
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .wheel-wrap {
+    position: relative;
+    width: 300px; height: 300px;
+  }
+  .pointer {
+    position: absolute; top: -18px; left: 50%;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 14px solid transparent;
+    border-right: 14px solid transparent;
+    border-top: 28px solid #1a6fbf;
+    z-index: 10;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+  }
+  #spinCanvas {
+    border-radius: 50%;
+    box-shadow: 0 4px 24px rgba(26,111,191,0.25), 0 0 0 6px white, 0 0 0 8px #e2e8f0;
+  }
+  .spin-btn {
+    background: linear-gradient(135deg, #1a6fbf, #0e4d8a);
+    color: white;
+    border: none; border-radius: 50px;
+    padding: 14px 40px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px; font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 16px rgba(26,111,191,0.4);
+    letter-spacing: 0.5px;
+  }
+  .spin-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(26,111,191,0.5); }
+  .spin-btn:active { transform: scale(0.97); }
+  .spin-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  /* ===== SOAL PANEL ===== */
+  .soal-panel {
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .soal-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    display: none;
+  }
+  .soal-card.visible { display: block; }
+
+  .soal-header {
+    padding: 14px 18px;
+    display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .soal-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 14px; color: white;
+    flex-shrink: 0;
+  }
+  .soal-tag { font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .soal-text { font-size: 14px; font-weight: 700; color: var(--text); flex: 1; }
+
+  .soal-body { padding: 16px 18px; }
+  .soal-q { font-size: 14px; line-height: 1.6; color: var(--text); margin-bottom: 14px; }
+
+  .answer-area {
+    background: #f8faff;
+    border: 1.5px dashed #93c5fd;
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .answer-area textarea {
+    width: 100%; background: transparent; border: none;
+    font-family: 'Nunito', sans-serif; font-size: 13px;
+    color: var(--text); resize: vertical; min-height: 60px;
+    outline: none;
+  }
+  .answer-area .hint { font-size: 11px; color: #93c5fd; font-weight: 700; margin-bottom: 6px; }
+
+  .check-btn {
+    background: var(--green); color: white;
+    border: none; border-radius: 8px;
+    padding: 8px 20px; cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px; font-weight: 700;
+    transition: all 0.2s;
+  }
+  .check-btn:hover { background: #15804d; }
+
+  .feedback {
+    margin-top: 10px; padding: 10px 14px;
+    border-radius: 8px; font-size: 13px;
+    font-weight: 600; display: none;
+    line-height: 1.5;
+  }
+  .feedback.correct { background: var(--green-light); color: #065f46; border-left: 3px solid var(--green); }
+  .feedback.incorrect { background: var(--red-light); color: #7f1d1d; border-left: 3px solid var(--red); }
+
+  /* ===== EMPTY STATE ===== */
+  .empty-state {
+    background: var(--card);
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 48px 24px;
+    text-align: center;
+    color: var(--text-muted);
+  }
+  .empty-state .big-icon { font-size: 56px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; line-height: 1.6; }
+
+  /* ===== LATIHAN SECTION ===== */
+  .latihan-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 22px 24px;
+    margin-bottom: 16px;
+  }
+  .section-label {
+    display: inline-flex; align-items: center; gap: 6px;
+    border-radius: 8px; padding: 5px 14px;
+    font-size: 12px; font-weight: 800;
+    margin-bottom: 14px;
+  }
+  .sl-blue { background: var(--blue-light); color: var(--blue); }
+  .sl-amber { background: var(--amber-light); color: var(--amber); }
+  .sl-purple { background: var(--purple-light); color: var(--purple); }
+  .sl-green { background: var(--green-light); color: var(--green); }
+
+  .latihan-title { font-size: 15px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+  .latihan-sub { font-size: 13px; color: var(--text-muted); line-height: 1.6; margin-bottom: 16px; }
+
+  .input-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .input-row label { font-size: 13px; font-weight: 700; min-width: 28px; color: var(--text-muted); }
+  .input-row input {
+    flex: 1; padding: 8px 12px;
+    border: 1.5px solid var(--border); border-radius: 8px;
+    font-family: 'Nunito', sans-serif; font-size: 13px;
+    outline: none; transition: border-color 0.2s;
+  }
+  .input-row input:focus { border-color: var(--blue); }
+
+  .result-box {
+    background: #f0f9ff;
+    border: 1.5px solid #bae6fd;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13px; line-height: 1.7;
+    color: var(--text);
+  }
+  .result-box .result-num { font-size: 24px; font-weight: 900; color: var(--blue); }
+
+  .calc-btn {
+    background: var(--blue); color: white;
+    border: none; border-radius: 8px;
+    padding: 10px 24px; cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px; font-weight: 700;
+    transition: all 0.2s; margin-top: 4px;
+  }
+  .calc-btn:hover { background: #0e4d8a; }
+
+  /* REFLEKSI */
+  .refleksi-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 22px 24px;
+  }
+  .star-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+  }
+  .star-row:last-of-type { border-bottom: none; }
+  .star-label { flex: 1; font-size: 13px; color: var(--text); }
+  .stars { display: flex; gap: 4px; }
+  .star {
+    font-size: 22px; cursor: pointer;
+    transition: transform 0.15s;
+    filter: grayscale(1);
+  }
+  .star:hover, .star.active { filter: grayscale(0); transform: scale(1.2); }
+
+  .submit-refleksi {
+    background: linear-gradient(135deg, #1d9e75, #0f6e56);
+    color: white; border: none; border-radius: 50px;
+    padding: 12px 32px; cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px; font-weight: 800;
+    margin-top: 16px; width: 100%;
+    transition: all 0.2s;
+  }
+  .submit-refleksi:hover { transform: translateY(-2px); }
+
+  .success-msg {
+    display: none;
+    background: var(--green-light);
+    border: 1.5px solid #6ee7b7;
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    font-size: 14px; font-weight: 700;
+    color: #065f46; margin-top: 12px;
+  }
+
+  /* confetti */
+  .confetti-wrap {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none; z-index: 9999;
+    overflow: hidden;
+  }
+  .confetti-piece {
+    position: absolute;
+    width: 10px; height: 14px;
+    opacity: 0;
+    border-radius: 2px;
+    animation: fall 2.5s ease-in forwards;
+  }
+  @keyframes fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* modal */
+  .modal-bg {
+    display: none;
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+    align-items: center; justify-content: center;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: white; border-radius: 20px;
+    padding: 36px 32px;
+    max-width: 400px; width: 90%;
+    text-align: center;
+    animation: popIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes popIn {
+    from { transform: scale(0.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .modal-emoji { font-size: 56px; margin-bottom: 12px; }
+  .modal-soal-num { font-size: 12px; font-weight: 800; color: var(--blue); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .modal-text { font-size: 17px; font-weight: 800; color: var(--text); margin-bottom: 8px; line-height: 1.4; }
+  .modal-hint { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; line-height: 1.5; }
+  .modal-close {
+    background: var(--blue); color: white;
+    border: none; border-radius: 12px;
+    padding: 12px 32px; font-size: 14px; font-weight: 800;
+    cursor: pointer; font-family: 'Nunito', sans-serif;
+    width: 100%;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-icon">📐</div>
+  <div>
+    <h1>Perangkat Digital – Barisan Aritmetika</h1>
+    <p>Aktivitas Interaktif · Fase E / Kelas X SMA · 2025/2026</p>
+    <span class="badge">🎮 Spin Wheel + Video Pembelajaran</span>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('video')" id="tab-video">
+    <span class="tab-icon">🎬</span> Video Belajar
+  </button>
+  <button class="tab" onclick="switchTab('spin')" id="tab-spin">
+    <span class="tab-icon">🎡</span> Spin Wheel Soal
+  </button>
+  <button class="tab" onclick="switchTab('latihan')" id="tab-latihan">
+    <span class="tab-icon">✏️</span> Latihan Interaktif
+  </button>
+  <button class="tab" onclick="switchTab('refleksi')" id="tab-refleksi">
+    <span class="tab-icon">🌟</span> Refleksi
+  </button>
+</div>
+
+<!-- ============ PANEL: VIDEO ============ -->
+<div class="panel active" id="panel-video">
+  <div class="video-grid">
+
+    <div class="video-card">
+      <div class="video-thumb" id="vthumb1">
+        <div class="play-overlay" id="voverlay1" onclick="loadVideo('vthumb1','voverlay1','https://www.youtube.com/embed/DWAkVVuuv9Q?autoplay=1')">
+          <div class="play-btn">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+          <div class="vid-title">Barisan Aritmetika – Konsep Dasar</div>
+          <div class="vid-sub">▶ Klik untuk memutar</div>
+        </div>
+      </div>
+      <div class="video-info">
+        <div class="video-label">🎯 Materi Utama</div>
+        <div class="video-title">Mengenal Barisan Aritmetika</div>
+        <div class="video-desc">Penjelasan konsep beda (d), suku pertama (a), dan pola barisan dari kehidupan nyata.</div>
+      </div>
+    </div>
+
+    <div class="video-card">
+      <div class="video-thumb" id="vthumb2">
+        <div class="play-overlay" id="voverlay2" onclick="loadVideo('vthumb2','voverlay2','https://www.youtube.com/embed/RpVdFSHf32o?autoplay=1')">
+          <div class="play-btn">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+          <div class="vid-title">Rumus Suku ke-n (Uₙ)</div>
+          <div class="vid-sub">▶ Klik untuk memutar</div>
+        </div>
+      </div>
+      <div class="video-info">
+        <div class="video-label" style="background:#fff7ed;color:#d97706;">📐 Rumus</div>
+        <div class="video-title">Cara Menentukan Suku ke-n</div>
+        <div class="video-desc">Derivasi rumus Uₙ = a + (n−1)d beserta latihan soal bertahap dari mudah ke sulit.</div>
+      </div>
+    </div>
+
+    <div class="video-card">
+      <div class="video-thumb" id="vthumb3">
+        <div class="play-overlay" id="voverlay3" onclick="loadVideo('vthumb3','voverlay3','https://www.youtube.com/embed/EFf3M5C7RtE?autoplay=1')">
+          <div class="play-btn">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+          <div class="vid-title">Soal Kontekstual Barisan Aritmetika</div>
+          <div class="vid-sub">▶ Klik untuk memutar</div>
+        </div>
+      </div>
+      <div class="video-info">
+        <div class="video-label" style="background:#ede9fe;color:#7c3aed;">🏢 Kontekstual</div>
+        <div class="video-title">Aplikasi dalam Kehidupan Sehari-hari</div>
+        <div class="video-desc">Masalah produksi pabrik, tumpukan bata, dan gedung – diselesaikan langkah demi langkah.</div>
+      </div>
+    </div>
+
+    <div class="video-card">
+      <div class="video-thumb" id="vthumb4">
+        <div class="play-overlay" id="voverlay4" onclick="loadVideo('vthumb4','voverlay4','https://www.youtube.com/embed/Zyos0BkPpN0?autoplay=1')">
+          <div class="play-btn">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+          <div class="vid-title">Soal HOTS Barisan Aritmetika</div>
+          <div class="vid-sub">▶ Klik untuk memutar</div>
+        </div>
+      </div>
+      <div class="video-info">
+        <div class="video-label" style="background:#fee2e2;color:#dc2626;">🚀 HOTS C4</div>
+        <div class="video-title">Analisis & Pemecahan Masalah Tingkat Tinggi</div>
+        <div class="video-desc">Soal analisis dua kondisi diketahui – menentukan a dan d, kemudian memprediksi suku tertentu.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="latihan-card" style="background:linear-gradient(135deg,#e8f3fd,#f0f6ff); border-color:#bfdbfe;">
+    <div style="font-size:13px; font-weight:700; color:var(--blue); margin-bottom:4px;">📝 Catatan Guru</div>
+    <div style="font-size:13px; color:var(--text); line-height:1.7;">
+      Video di atas merupakan rekomendasi sumber belajar dari YouTube. Setelah menonton, lanjutkan ke tab <strong>🎡 Spin Wheel</strong> untuk mengundi soal latihan secara acak, atau ke tab <strong>✏️ Latihan Interaktif</strong> untuk mengerjakan soal terstruktur.
+    </div>
+  </div>
+</div>
+
+<!-- ============ PANEL: SPIN WHEEL ============ -->
+<div class="panel" id="panel-spin">
+  <div class="spin-layout">
+    <div class="wheel-container">
+      <div class="wheel-title">🎡 Putar Roda Soal!</div>
+      <div class="wheel-wrap">
+        <div class="pointer"></div>
+        <canvas id="spinCanvas" width="300" height="300"></canvas>
+      </div>
+      <button class="spin-btn" id="spinBtn" onclick="spinWheel()">🎲 PUTAR SEKARANG!</button>
+      <div style="font-size:12px; color:var(--text-muted); text-align:center;">
+        Roda akan berhenti acak di salah satu soal. Siap?
+      </div>
+    </div>
+
+    <div class="soal-panel" id="soalPanel">
+      <div class="empty-state" id="emptyState">
+        <div class="big-icon">🎯</div>
+        <p><strong>Belum ada soal terpilih.</strong><br>Putar roda di sebelah kiri untuk<br>mendapatkan soal secara acak!</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PANEL: LATIHAN ============ -->
+<div class="panel" id="panel-latihan">
+
+  <!-- Soal 1 -->
+  <div class="latihan-card">
+    <div class="section-label sl-blue">📌 Soal 1 – Menentukan Suku ke-n</div>
+    <div class="latihan-title">Barisan: 6, 11, 16, 21, ...</div>
+    <div class="latihan-sub">Tentukan nilai suku ke-n dari barisan aritmetika di atas menggunakan rumus Uₙ = a + (n−1)d</div>
+    <div class="input-row">
+      <label>n =</label>
+      <input type="number" id="l1n" placeholder="Masukkan nilai n, misal: 20" min="1" max="100">
+    </div>
+    <button class="calc-btn" onclick="hitung1()">Hitung ➜</button>
+    <div class="result-box" id="res1" style="display:none; margin-top:12px;"></div>
+  </div>
+
+  <!-- Soal 2 -->
+  <div class="latihan-card">
+    <div class="section-label sl-amber">🏭 Soal 2 – Masalah Kontekstual</div>
+    <div class="latihan-title">Produksi Sepatu</div>
+    <div class="latihan-sub">Sebuah perusahaan memproduksi 200 pasang sepatu pada bulan pertama. Setiap bulan produksinya bertambah 30 pasang. Hitung produksi pada bulan ke-n!</div>
+    <div class="input-row">
+      <label>n =</label>
+      <input type="number" id="l2n" placeholder="Bulan ke berapa? Misal: 8" min="1" max="60">
+    </div>
+    <button class="calc-btn" onclick="hitung2()">Hitung ➜</button>
+    <div class="result-box" id="res2" style="display:none; margin-top:12px;"></div>
+  </div>
+
+  <!-- Soal 3 HOTS -->
+  <div class="latihan-card">
+    <div class="section-label sl-purple">🚀 Soal 3 – HOTS (Analisis)</div>
+    <div class="latihan-title">Kursi Gedung Pertemuan</div>
+    <div class="latihan-sub">Baris ke-3 terdapat 24 kursi, baris ke-8 terdapat 44 kursi. Temukan nilai a, d, dan hitung kursi pada baris ke-n!</div>
+    <div class="input-row">
+      <label>n =</label>
+      <input type="number" id="l3n" placeholder="Baris ke berapa? Misal: 15" min="1" max="50">
+    </div>
+    <button class="calc-btn" onclick="hitung3()">Analisis ➜</button>
+    <div class="result-box" id="res3" style="display:none; margin-top:12px;"></div>
+  </div>
+
+  <!-- Soal 4 – cari n -->
+  <div class="latihan-card">
+    <div class="section-label sl-green">🔍 Soal 4 – Mencari Nilai n</div>
+    <div class="latihan-title">Suku Keberapa yang Bernilai X?</div>
+    <div class="latihan-sub">Dari barisan 6, 11, 16, 21, ... – suku keberapa yang nilainya sama dengan angka yang kamu masukkan?</div>
+    <div class="input-row">
+      <label>Uₙ =</label>
+      <input type="number" id="l4u" placeholder="Nilai yang dicari, misal: 101" min="6">
+    </div>
+    <button class="calc-btn" onclick="hitung4()">Cari n ➜</button>
+    <div class="result-box" id="res4" style="display:none; margin-top:12px;"></div>
+  </div>
+
+</div>
+
+<!-- ============ PANEL: REFLEKSI ============ -->
+<div class="panel" id="panel-refleksi">
+  <div class="refleksi-card">
+    <div class="section-label sl-blue" style="margin-bottom:16px;">🌟 Refleksi Belajarku Hari Ini</div>
+
+    <div id="star-questions"></div>
+
+    <div style="margin-top:16px;">
+      <div style="font-size:13px; font-weight:700; margin-bottom:8px;">Hal yang masih membingungkan saya:</div>
+      <textarea id="bingung" rows="2" placeholder="Tuliskan di sini..." style="width:100%; border:1.5px solid var(--border); border-radius:8px; padding:10px; font-family:'Nunito',sans-serif; font-size:13px; outline:none;"></textarea>
+    </div>
+    <div style="margin-top:12px;">
+      <div style="font-size:13px; font-weight:700; margin-bottom:8px;">Yang akan saya lakukan untuk lebih paham:</div>
+      <textarea id="rencana" rows="2" placeholder="Rencana belajarmu..." style="width:100%; border:1.5px solid var(--border); border-radius:8px; padding:10px; font-family:'Nunito',sans-serif; font-size:13px; outline:none;"></textarea>
+    </div>
+
+    <button class="submit-refleksi" onclick="submitRefleksi()">✅ Simpan Refleksi</button>
+    <div class="success-msg" id="refleksiSuccess">
+      🎉 Refleksimu berhasil disimpan! Semangat terus belajar matematika ya! 💪
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <div class="modal-emoji" id="modalEmoji">🎯</div>
+    <div class="modal-soal-num" id="modalNum">Soal 1</div>
+    <div class="modal-text" id="modalText"></div>
+    <div class="modal-hint" id="modalHint"></div>
+    <button class="modal-close" onclick="closeModal()">Siap mengerjakan! ✍️</button>
+  </div>
+</div>
+
+<!-- CONFETTI -->
+<div class="confetti-wrap" id="confettiWrap"></div>
+
+<script>
+// ===== TAB SYSTEM =====
+function switchTab(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+  if (name === 'spin') drawWheel();
+}
+
+// ===== VIDEO =====
+function loadVideo(thumbId, overlayId, src) {
+  const thumb = document.getElementById(thumbId);
+  const overlay = document.getElementById(overlayId);
+  const iframe = document.createElement('iframe');
+  iframe.src = src;
+  iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+  iframe.allowFullscreen = true;
+  thumb.appendChild(iframe);
+  overlay.classList.add('hidden');
+}
+
+// ===== SPIN WHEEL =====
+const soalList = [
+  { color:'#1a6fbf', text:'Soal 1', full:'Barisan: 3, 7, 11, 15, ...\nTentukan U₂₅!', hint:'Gunakan rumus Uₙ = a + (n−1)d\na = 3, d = 4, n = 25', emoji:'🔢' },
+  { color:'#1d9e75', text:'Soal 2', full:'Barisan: 50, 43, 36, ...\nSuku keberapa yang nilainya 1?', hint:'Turun, d = -7. Uₙ = 1 ⟹ 50 + (n-1)(-7) = 1', emoji:'⬇️' },
+  { color:'#d97706', text:'Soal 3', full:'Produksi pertama 150 unit,\nbertambah 25/bulan. Bulan ke-10?', hint:'a = 150, d = 25, n = 10\nU₁₀ = 150 + 9×25', emoji:'🏭' },
+  { color:'#7c3aed', text:'Soal 4', full:'Baris ke-2: 18 kursi,\nbaris ke-5: 30 kursi.\nTentukan a dan d!', hint:'U₂ = a+d = 18, U₅ = a+4d = 30\nKurangi: 3d = 12, d = 4, a = 14', emoji:'💺' },
+  { color:'#dc2626', text:'Soal 5', full:'Tiga bilangan membentuk barisan aritmetika.\nJumlahnya 21, hasil kali 231.\nCari ketiga bilangan itu!', hint:'Misalkan: a-d, a, a+d\nJumlah: 3a = 21 ⟹ a = 7\nHasil kali: 7(49-d²) = 231 ⟹ d = ±2', emoji:'🧮' },
+  { color:'#0891b2', text:'Soal 6', full:'Barisan: 2, 5, 8, 11, ...\nApakah 200 ada dalam barisan ini?', hint:'Uₙ = 2 + (n-1)×3 = 3n - 1\nCek: 3n - 1 = 200 ⟹ n = 67 (bilangan bulat ✓)', emoji:'🔍' },
+  { color:'#be185d', text:'Soal 7', full:'U₄ = 22 dan U₉ = 47.\nTentukan suku ke-20!', hint:'Beda: d = (U₉-U₄)/(9-4) = 5\nU₄ = a+3d → a = 7\nU₂₀ = 7 + 19×5 = 102', emoji:'🚀' },
+  { color:'#065f46', text:'HOTS', full:'Gedung 20 baris kursi.\nBaris ke-3 ada 24 kursi.\nBaris ke-8 ada 44 kursi.\nApakah ada baris dengan tepat 90 kursi?', hint:'d = 4, a = 16. Uₙ = 16+4(n-1)\nUₙ = 90 → n = 19.5 (bukan bulat ✗)\nJadi TIDAK ada baris dengan 90 kursi.', emoji:'🏛️' },
+];
+
+let spinning = false;
+let currentAngle = 0;
+
+function drawWheel(highlightIdx = -1) {
+  const canvas = document.getElementById('spinCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const cx = 150, cy = 150, r = 138;
+  const n = soalList.length;
+  const arc = (2 * Math.PI) / n;
+
+  ctx.clearRect(0, 0, 300, 300);
+
+  for (let i = 0; i < n; i++) {
+    const start = currentAngle + i * arc - Math.PI / 2;
+    const end = start + arc;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, start, end);
+    ctx.fillStyle = i === highlightIdx ? '#fff' : soalList[i].color;
+    ctx.fill();
+    ctx.strokeStyle = 'white';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(start + arc / 2);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = i === highlightIdx ? soalList[i].color : 'white';
+    ctx.font = 'bold 13px Nunito, sans-serif';
+    ctx.fillText(soalList[i].text, r - 10, 5);
+    ctx.font = '18px Arial';
+    ctx.fillText(soalList[i].emoji, r - 70, 6);
+    ctx.restore();
+  }
+
+  // center circle
+  ctx.beginPath();
+  ctx.arc(cx, cy, 22, 0, 2 * Math.PI);
+  ctx.fillStyle = '#fff';
+  ctx.fill();
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = '#1a6fbf';
+  ctx.font = 'bold 11px Nunito';
+  ctx.textAlign = 'center';
+  ctx.fillText('GO!', cx, cy + 4);
+}
+
+function spinWheel() {
+  if (spinning) return;
+  spinning = true;
+  document.getElementById('spinBtn').disabled = true;
+  document.getElementById('emptyState') && (document.getElementById('emptyState').style.display = 'none');
+
+  const totalRotation = (Math.random() * 4 + 5) * 2 * Math.PI;
+  const duration = 3500;
+  const startTime = performance.now();
+  const startAngle = currentAngle;
+
+  function animate(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const ease = 1 - Math.pow(1 - progress, 4);
+    currentAngle = startAngle + totalRotation * ease;
+    drawWheel();
+
+    if (progress < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      currentAngle = startAngle + totalRotation;
+      const n = soalList.length;
+      const arc = (2 * Math.PI) / n;
+      // pointer at top = -π/2 relative
+      let normalized = ((- currentAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+      const idx = Math.floor(normalized / arc) % n;
+      drawWheel(idx);
+      spinning = false;
+      document.getElementById('spinBtn').disabled = false;
+      showSoalModal(idx);
+      displaySoalCard(idx);
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+function showSoalModal(idx) {
+  const s = soalList[idx];
+  document.getElementById('modalEmoji').textContent = s.emoji;
+  document.getElementById('modalNum').textContent = s.text;
+  document.getElementById('modalText').textContent = s.full;
+  document.getElementById('modalHint').textContent = '💡 Petunjuk: ' + s.hint;
+  document.getElementById('modalBg').classList.add('open');
+  launchConfetti();
+}
+
+function closeModal() {
+  document.getElementById('modalBg').classList.remove('open');
+}
+
+function displaySoalCard(idx) {
+  const panel = document.getElementById('soalPanel');
+  const empty = document.getElementById('emptyState');
+  if (empty) empty.style.display = 'none';
+
+  let existing = document.getElementById('activeCard');
+  if (existing) existing.remove();
+
+  const s = soalList[idx];
+  const card = document.createElement('div');
+  card.className = 'soal-card visible';
+  card.id = 'activeCard';
+  card.innerHTML = `
+    <div class="soal-header" style="background:${s.color}10; border-bottom-color:${s.color}33;">
+      <div class="soal-num" style="background:${s.color};">${s.emoji}</div>
+      <div>
+        <div class="soal-tag">${s.text} · Klik Putar untuk soal baru</div>
+        <div class="soal-text" style="color:${s.color};">${s.text}: Barisan Aritmetika</div>
+      </div>
+    </div>
+    <div class="soal-body">
+      <div class="soal-q" style="white-space:pre-line;">${s.full}</div>
+      <div class="answer-area">
+        <div class="hint">✍️ Jawaban saya:</div>
+        <textarea placeholder="Tulis penyelesaianmu di sini..."></textarea>
+      </div>
+      <button class="check-btn" onclick="cekJawaban(this, ${idx})">Cek Petunjuk 🔍</button>
+      <div class="feedback" id="fb-modal"></div>
+    </div>
+  `;
+  panel.appendChild(card);
+}
+
+function cekJawaban(btn, idx) {
+  const card = btn.closest('.soal-card');
+  const ta = card.querySelector('textarea');
+  const fb = card.querySelector('.feedback');
+  const jawaban = ta.value.trim();
+  if (!jawaban) {
+    fb.className = 'feedback incorrect';
+    fb.style.display = 'block';
+    fb.textContent = '⚠️ Tulis jawabanmu dulu ya sebelum cek!';
+    return;
+  }
+  fb.className = 'feedback correct';
+  fb.style.display = 'block';
+  fb.textContent = '💡 Petunjuk: ' + soalList[idx].hint;
+}
+
+// ===== LATIHAN INTERAKTIF =====
+function hitung1() {
+  const n = parseInt(document.getElementById('l1n').value);
+  const res = document.getElementById('res1');
+  if (!n || n < 1) { res.style.display = 'none'; return; }
+  const a = 6, d = 5;
+  const un = a + (n - 1) * d;
+  res.style.display = 'block';
+  res.innerHTML = `<div>Diketahui: a = ${a}, d = ${d}, n = ${n}</div>
+  <div>U<sub>${n}</sub> = ${a} + (${n}−1) × ${d}</div>
+  <div>U<sub>${n}</sub> = ${a} + ${(n-1)} × ${d}</div>
+  <div>U<sub>${n}</sub> = ${a} + ${(n-1)*d}</div>
+  <div>U<sub>${n}</sub> = <span class="result-num">${un}</span></div>`;
+}
+
+function hitung2() {
+  const n = parseInt(document.getElementById('l2n').value);
+  const res = document.getElementById('res2');
+  if (!n || n < 1) { res.style.display = 'none'; return; }
+  const a = 200, d = 30;
+  const un = a + (n - 1) * d;
+  res.style.display = 'block';
+  res.innerHTML = `<div>Diketahui: a = ${a} pasang, d = ${d} pasang, n = ${n}</div>
+  <div>U<sub>${n}</sub> = ${a} + (${n}−1) × ${d} = ${a} + ${(n-1)*d}</div>
+  <div>Produksi bulan ke-${n}: <span class="result-num">${un.toLocaleString()}</span> pasang sepatu</div>`;
+}
+
+function hitung3() {
+  const n = parseInt(document.getElementById('l3n').value);
+  const res = document.getElementById('res3');
+  if (!n || n < 1) { res.style.display = 'none'; return; }
+  const a = 16, d = 4;
+  const un = a + (n - 1) * d;
+  res.style.display = 'block';
+  const maxBaris = 20;
+  const maxKursi = a + (maxBaris - 1) * d;
+  let cek = '';
+  for (let x = 1; x <= maxBaris; x++) {
+    if (a + (x-1)*d === 90) { cek = `✅ Ya! Baris ke-${x} memiliki 90 kursi.`; break; }
+  }
+  if (!cek) cek = `❌ Tidak ada baris yang persis 90 kursi dalam 20 baris. (U₁₉ = ${a+(18)*d}, U₂₀ = ${maxKursi})`;
+
+  res.innerHTML = `<div>Analisis: dari U₃ = 24 dan U₈ = 44 → d = 4, a = 16</div>
+  <div>U<sub>${n}</sub> = ${a} + (${n}−1) × ${d} = <span class="result-num">${un}</span> kursi</div>
+  <div style="margin-top:8px; padding:8px; background:#f0fdf4; border-radius:6px; font-size:12px;">${cek}</div>`;
+}
+
+function hitung4() {
+  const u = parseInt(document.getElementById('l4u').value);
+  const res = document.getElementById('res4');
+  if (!u) { res.style.display = 'none'; return; }
+  const a = 6, d = 5;
+  const n = (u - a) / d + 1;
+  res.style.display = 'block';
+  if (!Number.isInteger(n) || n < 1) {
+    res.innerHTML = `<div>Uₙ = ${u} → n = (${u} − ${a}) / ${d} + 1 = <span class="result-num">${n.toFixed(2)}</span></div>
+    <div style="margin-top:6px; padding:6px 10px; background:#fee2e2; border-radius:6px; color:#7f1d1d; font-size:12px;">❌ ${u} BUKAN anggota barisan ini (n bukan bilangan bulat positif)</div>`;
+  } else {
+    res.innerHTML = `<div>Uₙ = ${u} → n = (${u} − ${a}) / ${d} + 1</div>
+    <div>n = ${u-a} / ${d} + 1 = <span class="result-num">${n}</span></div>
+    <div style="margin-top:6px; padding:6px 10px; background:#f0fdf4; border-radius:6px; color:#065f46; font-size:12px;">✅ ${u} adalah suku ke-<strong>${n}</strong> dari barisan tersebut</div>`;
+  }
+}
+
+// ===== REFLEKSI =====
+const refleksiQ = [
+  'Aku memahami konsep barisan aritmetika dengan baik',
+  'Aku dapat menentukan beda (d) dan suku ke-n',
+  'Aku dapat menerapkan rumus dalam soal kontekstual',
+  'Aku mampu mengerjakan soal HOTS analisis',
+  'Kegiatan hari ini membantuku memahami materi',
+];
+const starRatings = new Array(refleksiQ.length).fill(0);
+
+function renderStars() {
+  const cont = document.getElementById('star-questions');
+  cont.innerHTML = '';
+  refleksiQ.forEach((q, qi) => {
+    const row = document.createElement('div');
+    row.className = 'star-row';
+    row.innerHTML = `<div class="star-label">${qi+1}. ${q}</div>
+    <div class="stars" id="stars-${qi}">
+      ${[1,2,3,4,5].map(s => `<span class="star${starRatings[qi]>=s?' active':''}" onclick="setStar(${qi},${s})">⭐</span>`).join('')}
+    </div>`;
+    cont.appendChild(row);
+  });
+}
+
+function setStar(qi, val) {
+  starRatings[qi] = val;
+  renderStars();
+}
+
+function submitRefleksi() {
+  const suc = document.getElementById('refleksiSuccess');
+  suc.style.display = 'block';
+  launchConfetti();
+  setTimeout(() => { suc.style.display = 'none'; }, 5000);
+}
+
+// ===== CONFETTI =====
+function launchConfetti() {
+  const wrap = document.getElementById('confettiWrap');
+  wrap.innerHTML = '';
+  const colors = ['#1a6fbf','#1d9e75','#d97706','#7c3aed','#dc2626','#0891b2','#be185d'];
+  for (let i = 0; i < 60; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.animationDelay = Math.random() * 1.5 + 's';
+    p.style.transform = `rotate(${Math.random() * 360}deg)`;
+    p.style.width = (6 + Math.random() * 8) + 'px';
+    p.style.height = (8 + Math.random() * 10) + 'px';
+    wrap.appendChild(p);
+  }
+  setTimeout(() => { wrap.innerHTML = ''; }, 4000);
+}
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', () => {
+  renderStars();
+});
+</script>
+</body>
+</html>
